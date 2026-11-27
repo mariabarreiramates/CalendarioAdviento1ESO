@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de adviento navideño 1º ESO</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#0e3b2a;color:#2b1d12;font-family:"Trebuchet MS",Verdana,sans-serif;min-height:100vh;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-20px;color:#fff;font-style:normal;animation:f linear infinite;opacity:.8}
+@keyframes f{to{transform:translateY(105vh) rotate(360deg)}}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 14px 40px}
+h1{color:#fff8ea;text-align:center;font-size:24px;margin:6px 0 2px}
+.gar{text-align:center;font-size:22px;letter-spacing:6px;margin:0 0 8px}
+.card{background:#fff8ea;border-radius:14px;padding:16px;margin:0 0 12px;border:3px solid #b3202a}
+input,select,button{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;border:1.5px solid #165b3a;background:#fff;color:#2b1d12}
+button{background:#b3202a;color:#fff;border-color:#b3202a;cursor:pointer}
+button.s{background:#fff;color:#165b3a}button.g{background:#165b3a;border-color:#165b3a}
+.w{width:100%;margin-bottom:10px;display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.b{aspect-ratio:1/1;border-radius:12px;border:2px solid #165b3a;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#165b3a;position:relative}
+.b span{font-size:22px;font-weight:bold;line-height:1.1}
+.b.lock{background:#e8e2d4;border-color:#bdb5a1;color:#8c846f;cursor:not-allowed}
+.b.hoy{background:#f2b632;border-color:#b3202a;color:#7a1219;animation:p 1.4s infinite}
+.b.ok{background:#d6efdc}.b.fail{background:#f6d3d3;border-color:#b3202a;color:#b3202a}.b.exp{background:#f3e3b8;border-color:#b98a10;color:#7a5a00}
+.b em{position:absolute;top:2px;right:5px;font-style:normal;font-size:14px}
+@keyframes p{50%{transform:scale(1.05)}}
+.tm{font-size:26px;font-weight:bold;color:#165b3a}.tm.r{color:#b3202a}
+.pr{font-size:18px;line-height:1.55;margin:10px 0 14px}
+.msg{margin:8px 0;font-size:15px}.err{color:#b3202a}.okc{color:#165b3a;font-weight:bold}
+.sol{background:#eaf5ec;border-left:5px solid #165b3a;padding:10px 12px;margin-top:12px;line-height:1.6}
+.pill{background:#165b3a;color:#fff;border-radius:99px;padding:3px 12px;font-size:14px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.sc{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}
+td,th{border:1px solid #d9d0bb;padding:4px 5px;text-align:center;white-space:nowrap}th{background:#165b3a;color:#fff}
+td.n{text-align:left}.c-ok{background:#d6efdc}.c-fail{background:#f6d3d3}.c-exp{background:#f3e3b8}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.met div{background:#fff;border:1.5px solid #165b3a;border-radius:10px;padding:8px;text-align:center}.met b{display:block;font-size:22px;color:#b3202a}
+.c-open{background:#e6e6e6}textarea{font:inherit;font-size:13px;width:100%;border-radius:8px;border:1.5px solid #165b3a;padding:8px}
+</style></head><body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+<h1>🎄 Calendario de adviento navideño 1º ESO 🎄</h1>
+<p class="gar" aria-hidden="true">🔴🟡🟢🔴🟡🟢🔴🟡🟢🔴🟡</p>
+<div id="app"></div>
+</main>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxFaAjBXNOFGSr5C_rj5Vs0POAeJNzaJTkfj9-c6JSCy7-_Hpt0gmLN-1fqTAvot4tt/exec";
+const SY=["+","×","²","÷","−","%","³","±","≠","√","+","×","²","÷","−","%","³","±","≠","√","∞","%","Σ","🎁"];
+const $=s=>document.querySelector(s),A=$("#app");
+const esc=s=>String(s).replace(/[&<>"'`]/g,c=>"&#"+c.charCodeAt(0)+";");
+const f=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const W=["dom","lun","mar","mié","jue","vie","sáb"];
+let U=null,S=null,D=null,PW="",tm=null,F="all";
+async function call(o){try{const r=await fetch(API,{method:"POST",body:JSON.stringify(o)});return await r.json()}catch(e){return{error:"No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo otra vez."}}}
+const load=()=>{clearInterval(tm);A.innerHTML=`<div class="card"><p class="pr">Cargando… ❄</p></div>`};
+function snow(){const s=$("#snow");for(let k=0;k<28;k++){const e=document.createElement("i");e.textContent=k%3?"❄":"✦";e.style.left=Math.random()*100+"%";e.style.fontSize=8+Math.random()*14+"px";e.style.animationDuration=7+Math.random()*10+"s";e.style.animationDelay=-Math.random()*15+"s";s.appendChild(e)}}
+function login(m){clearInterval(tm);U=null;S=null;D=null;PW="";A.innerHTML=`<div class="card" style="max-width:420px;margin:20px auto"><p style="font-size:18px;margin:0 0 10px"><b>¡Bienvenido/a!</b> Cada día hay un reto matemático nuevo.</p><input class="w" id="nm" placeholder="Nombre y apellidos" autocomplete="off"><select class="w" id="cu"><option>1º ESO B</option><option>1º ESO C</option></select><div class="msg err" id="m">${m||""}</div><button class="w" id="go">Entrar al calendario 🎅</button><p style="text-align:right;margin:8px 0 0"><a href="#" id="pf" style="color:#165b3a">🔒 Acceso profesora</a></p></div>`;
+$("#go").onclick=async()=>{const n=$("#nm").value.trim().replace(/\s+/g," ");if(n.split(" ").length<2)return $("#m").textContent="Escribe tu nombre y apellidos.";U={n,c:$("#cu").value};load();const r=await call({a:"login",...U});if(r.error)return login(r.error);S=r;cal()};
+$("#pf").onclick=e=>{e.preventDefault();A.querySelector(".card").innerHTML=`<p style="margin:0 0 10px"><b>Acceso profesora</b></p><input class="w" id="pw" type="password" placeholder="Contraseña"><div class="msg err" id="m"></div><div class="row"><button class="s" id="vb">Volver</button><button id="ok">Entrar</button></div>`;$("#vb").onclick=()=>login();const g=async()=>{const p=$("#pw").value;$("#m").textContent="Comprobando…";const r=await call({a:"prof",pw:p,op:"datos"});if(r.error)return $("#m").textContent=r.error;PW=p;D=r;pan()};$("#ok").onclick=g;$("#pw").onkeydown=e=>{if(e.key=="Enter")g()}}}
+function cal(){clearInterval(tm);const ok=S.dias.filter(x=>x.st=="ok").length;
+let h=`<div class="card"><div class="top"><b>🎅 ${esc(U.n)} · ${U.c}</b><span class="pill">${ok} de 24 resueltos</span><span><button class="s" id="rf">↻</button> <button class="s" id="ex">Salir</button></span></div><div class="grid">`;
+S.dias.forEach(x=>{const c=!x.ab&&!x.st?"lock":x.st&&x.st!="open"?x.st:(!x.st&&x.d==S.hoy?"hoy":""),ic=!x.ab&&!x.st?(x.lk=="clase"?"🏫":"🔒"):x.st?{ok:"✅",fail:"❌",exp:"⏱",open:"⏳"}[x.st]:"";h+=`<div class="b ${c}" data-i="${x.d-1}"><em>${ic}</em>${x.d}<span>${SY[x.d-1]}</span></div>`});
+h+=`</div><p class="msg">Dorado: reto de hoy. 🏫 se abre en clase cuando lo indique la profesora. Puedes hacer un reto cuando quieras, pero una vez que lo abres empieza el cronómetro y solo podrás ver su solución (desde el día siguiente).</p></div>`;A.innerHTML=h;
+$("#ex").onclick=()=>login();$("#rf").onclick=async()=>{load();const r=await call({a:"login",...U});if(r.error)return login(r.error);S=r;cal()};
+A.querySelectorAll(".b").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=S.dias[i];if(x.st)abrir(i,false);else if(x.ab)ask(i)})}
+function ask(i){const x=S.dias[i];A.innerHTML=`<div class="card"><h2 style="margin:0 0 8px;color:#b3202a">${SY[i]} Reto ${i+1}: ${esc(x.t)}</h2><p class="pr">Tienes <b>${x.m} minutos</b> y <b>3 intentos</b>. El cronómetro empieza al pulsar «Empezar». Una vez dentro, no podrás repetir el reto.</p><div class="row"><button class="s" id="bk">← Volver</button><button id="st">Empezar</button></div></div>`;$("#bk").onclick=cal;$("#st").onclick=()=>abrir(i,true)}
+async function abrir(i,start){load();const r=await call({a:"abrir",...U,d:i+1,start:!!start});if(r.error){A.innerHTML=`<div class="card"><p class="msg err">${esc(r.error)}</p><button class="s" id="bk">← Calendario</button></div>`;$("#bk").onclick=cal;return}draw(r)}
+function draw(r,sol){clearInterval(tm);const x=S.dias[r.d-1];x.st=r.st;x.seg=r.seg;
+let h=`<div class="card"><div class="top"><button class="s" id="bk">← Calendario</button><span class="pill">Reto ${r.d} · ${r.m} min</span></div><h2 style="margin:0;color:#b3202a">${SY[r.d-1]} ${esc(r.t)}</h2>`;
+if(r.st=="open")h+=`<div class="tm" id="tt">⏱ --:--</div>`;
+h+=`<p class="pr">${r.enun}</p>`;
+if(r.msg)h+=`<div class="msg err">${r.msg}</div>`;
+if(r.st=="open")h+=`<div class="row"><input id="an" placeholder="Tu respuesta (número)" autocomplete="off"><button id="en">Enviar</button></div><div class="msg err" id="m"></div><div class="msg">Intentos restantes: <b>${r.left}</b>${r.a.length?" · Ya probaste: "+r.a.join(", "):""}</div>`;
+else{h+=`<div class="msg">${r.st=="ok"?`<span class="okc">🎉 ¡Correcto! Lo resolviste en ${f(r.seg)} con ${r.a.length} intento(s).</span>`:r.st=="fail"?`<span class="err">Has usado los 3 intentos. Reto cerrado.</span>`:`<span class="err">⏱ Se acabó el tiempo. Reto cerrado.</span>`}</div>`;if(!r.sol)h+=`<p class="msg">La solución aparecerá cuando empiece el día siguiente (o cuando la profesora la active).</p>`}
+if(r.sol)h+=`<button class="g" id="sb">${sol?"Ocultar solución":"Solución"}</button>`;
+if(sol)h+=`<div class="sol">${sol}</div>`;
+A.innerHTML=h+`</div>`;
+$("#bk").onclick=cal;const sb=$("#sb");if(sb)sb.onclick=async()=>{if(sol)return draw(r);sb.disabled=true;const q=await call({a:"sol",...U,d:r.d});draw(r,q.sol||esc(q.error))};
+if(r.st=="open"){const end=Date.now()+r.rest*1000,t=()=>{const rest=Math.round((end-Date.now())/1000);if(rest<=0){clearInterval(tm);abrir(r.d-1,false);return}const z=$("#tt");z.textContent="⏱ "+f(rest);z.className="tm"+(rest<60?" r":"")};t();tm=setInterval(t,1000);
+const go=async()=>{const v=$("#an").value.trim();if(!v){$("#m").textContent="Escribe un número.";return}$("#en").disabled=true;const q=await call({a:"enviar",...U,d:r.d,r:v});if(q.error){$("#m").textContent=q.error;$("#en").disabled=false;return}draw(q)};
+$("#en").onclick=go;$("#an").onkeydown=k=>{if(k.key=="Enter")go()};$("#an").focus()}}
+function pr(){clearInterval(tm);const G={};D.rows.forEach(r=>{const k=r.curso+"|"+r.nombre;(G[k]=G[k]||{n:r.nombre,c:r.curso,d:{}}).d[r.dia]=r});
+const L=Object.values(G).filter(s=>F=="all"||s.c==F).sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
+const all=L.flatMap(s=>Object.values(s.d)).filter(r=>r.estado!="open"),oks=all.filter(r=>r.estado=="ok"),avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+const N=D.retos.length,IC={ok:"✓",fail:"✗",exp:"⏱",open:"⏳"};
+let h=`<div class="card"><div class="top"><b>👩‍🏫 Panel de profesora</b><span><button class="s" id="rf">↻ Actualizar</button> <button class="s" id="ex">Salir</button></span></div><div class="row" style="margin-bottom:8px"><select id="fl" style="flex:1"><option value="all">Todas las clases</option><option>1º ESO B</option><option>1º ESO C</option></select><button id="cs">Descargar Excel (CSV)</button></div>
+<div class="met"><div><b>${L.length}</b>alumnos</div><div><b>${oks.length}/${all.length}</b>retos acertados</div><div><b>${all.length?Math.round(100*oks.length/all.length):0}%</b>acierto</div><div><b>${f(avg(oks.map(r=>r.segundos)))}</b>tiempo medio (aciertos)</div></div>
+<p class="msg">✓ acertado · ✗ 3 fallos · ⏱ tiempo agotado · ⏳ en curso. Pasa el ratón por una casilla para ver tiempo e intentos. Todo se guarda también en tu hoja de cálculo.</p><div class="sc"><table><tr><th>Alumno</th><th>Curso</th>${D.retos.map((r,i)=>`<th>${i+1}</th>`).join("")}<th>✓</th><th>T. medio</th></tr>`;
+L.forEach(s=>{const o=Object.values(s.d).filter(r=>r.estado=="ok");h+=`<tr><td class="n">${esc(s.n)}</td><td>${esc(s.c).replace("1º ESO ","")}</td>`;D.retos.forEach((r,i)=>{const x=s.d[i+1];h+=x?`<td class="c-${x.estado}" title="${f(x.segundos)} · ${x.intentos} intento(s)">${IC[x.estado]||""}</td>`:"<td></td>"});h+=`<td><b>${o.length}</b></td><td>${f(avg(o.map(r=>r.segundos)))}</td></tr>`});
+h+=`<tr><td class="n"><b>% acierto</b></td><td></td>${D.retos.map((r,i)=>{const a=all.filter(x=>x.dia==i+1);return`<td>${a.length?Math.round(100*a.filter(x=>x.estado=="ok").length/a.length)+"%":""}</td>`}).join("")}<td></td><td></td></tr>`;
+h+=`<tr><td class="n"><b>Tiempo medio</b></td><td></td>${D.retos.map((r,i)=>{const a=oks.filter(x=>x.dia==i+1);return`<td>${a.length?f(avg(a.map(x=>x.segundos))):""}</td>`}).join("")}<td></td><td></td></tr></table></div></div>`;
+const op=(v,t,c)=>`<option value="${v}"${v==c?" selected":""}>${t}</option>`;
+h+=`<div class="card"><b>🔑 Control de acceso a los retos</b><p class="msg">«Por fecha» abre el reto el día que le toca. «Cerrado» lo bloquea (🏫 en clase) hasta que lo pongas en «Abierto». La solución, por defecto, aparece el día siguiente; puedes mostrarla u ocultarla ya. Los cambios son inmediatos.</p><div class="sc"><table><tr><th>Reto</th><th>Fecha</th><th>Acceso</th><th>Solución</th></tr>${D.cfg.map(c=>`<tr><td>${c.d}</td><td>${W[new Date(2026,11,c.d).getDay()]} ${c.d} dic</td><td><select data-d="${c.d}" data-k="acc">${op("auto","Por fecha",c.acc)}${op("abierto","Abierto",c.acc)}${op("cerrado","Cerrado (en clase)",c.acc)}</select></td><td><select data-d="${c.d}" data-k="sol">${op("auto","Al día siguiente",c.sol)}${op("si","Mostrar ya",c.sol)}${op("no","Ocultar",c.sol)}</select></td></tr>`).join("")}</table></div><div class="msg" id="cm"></div></div>
+<div class="card"><b>Retos con respuesta y solución (vista profesora)</b><div class="grid" style="margin-top:10px">${D.retos.map((r,i)=>`<div class="b" data-i="${i}">${i+1}<span>${SY[i]}</span></div>`).join("")}</div></div>`;
+A.innerHTML=h;$("#fl").value=F;$("#fl").onchange=e=>{F=e.target.value;pr()};$("#ex").onclick=()=>login();
+$("#rf").onclick=async()=>{load();const r=await call({a:"prof",pw:PW,op:"datos"});if(r.error)return login(r.error);D=r;pr()};
+A.querySelectorAll("select[data-d]").forEach(s=>s.onchange=async()=>{const d=+s.dataset.d,c=D.cfg[d-1];c[s.dataset.k]=s.value;$("#cm").textContent="Guardando…";const r=await call({a:"prof",pw:PW,op:"cfg",d,acc:c.acc,sol:c.sol});$("#cm").textContent=r.error?r.error:"Reto "+d+" actualizado ✓"});
+A.querySelectorAll(".grid .b").forEach(b=>b.onclick=async()=>{load();const q=await call({a:"prof",pw:PW,op:"reto",d:+b.dataset.i+1});if(q.error)return login(q.error);A.innerHTML=`<div class="card"><div class="top"><button class="s" id="bk">← Panel</button><span class="pill">Reto ${q.d} · ${q.m} min</span></div><h2 style="margin:0;color:#b3202a">${SY[q.d-1]} ${esc(q.t)}</h2><p class="pr">${q.enun}</p><div class="sol">${q.sol}</div></div>`;$("#bk").onclick=pr});
+$("#cs").onclick=()=>{const q=s=>{s=String(s);return'"'+(/^[=+\-@]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"'},c="nombre;curso;dia;estado;intentos;segundos\n"+D.rows.map(r=>[q(r.nombre),q(r.curso),r.dia,r.estado,r.intentos,r.segundos].join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+c],{type:"text/csv"}));a.download="resultados_adviento.csv";a.click()}}
+const pan=pr;
+snow();login();
+</script></body></html>
